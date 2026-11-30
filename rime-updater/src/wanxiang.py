@@ -552,20 +552,20 @@ def list_component_assets(component: str, limit: int = 8) -> list[Asset]:
     return _find_asset(releases, component, asset_name)[:limit]
 
 
-def latest_asset(component: str, selected_tag: str = "", selected_name: str = "") -> Asset:
+def latest_asset(component: str, selected_tag: str = "", selected_name: str = "", releases: Optional[list[dict]] = None) -> Asset:
     asset_name = selected_name
     if component == "scheme":
         asset_name = selected_name or RimeConfig.scheme_asset()
-        matches = _find_asset(list_releases(), component, asset_name, selected_tag)
+        matches = _find_asset(releases if releases is not None else list_releases(), component, asset_name, selected_tag)
     elif component == "dict":
         asset_name = selected_name or RimeConfig.dict_asset()
-        matches = _find_asset(list_releases(), component, asset_name, selected_tag)
+        matches = _find_asset(releases if releases is not None else list_releases(), component, asset_name, selected_tag)
     elif component == "model":
         if RimeConfig.source() == "github":
             release, _headers = request_json(GITHUB_MODEL_API, source="github")
             matches = _find_asset([release], component, selected_name or MODEL_FILE, selected_tag or "LTS")
         else:
-            matches = _find_asset(list_releases(include_model=True), component, selected_name or MODEL_FILE, selected_tag or "model")
+            matches = _find_asset(releases if releases is not None else list_releases(include_model=True), component, selected_name or MODEL_FILE, selected_tag or "model")
     else:
         raise WanxiangError(f"未知更新类型：{component}")
 

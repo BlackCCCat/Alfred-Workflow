@@ -82,7 +82,7 @@
               "constraints": { "grid": { "row": 0, "col": 0, "rowweight": 0.45 } },
               "components": [
                 { "type": "label", "text": "更新说明", "font": { "weight": "bold" }, "constraints": { "region": "top" } },
-                { "id": "notes_area", "type": "markdownarea", "text": "暂无更新说明", "constraints": { "region": "centre", "size": { "height": 120 } } }
+                { "id": "notes_area", "type": "markdownarea", "text": "正在检查更新…", "constraints": { "region": "centre", "size": { "height": 120 } } }
               ]
             },
             {

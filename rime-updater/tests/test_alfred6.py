@@ -42,6 +42,7 @@ class Alfred6WorkflowTests(unittest.TestCase):
             self.assertIn(settings_name, names)
             bridge_name = "wanxiang.alfredui/scripts/bridge.py"
             self.assertIn(bridge_name, names)
+            self.assertIn("wanxiang.alfredui/scripts/ui_check.py", names)
             self.assertTrue((archive.getinfo(bridge_name).external_attr >> 16) & 0o111)
             self.assertFalse(any(name.startswith("cache/") or name.endswith("update_records.json") for name in names))
             ui = json.loads(archive.read("wanxiang.alfredui/ui.json"))
@@ -66,6 +67,7 @@ class Alfred6WorkflowTests(unittest.TestCase):
             content = ui["window"]["root"]["components"][1]
             self.assertEqual((content["layout"], content["rows"]), ("flex", 2))
             self.assertEqual(content["components"][0]["components"][1]["type"], "markdownarea")
+            self.assertEqual(content["components"][0]["components"][1]["text"], "正在检查更新…")
             log_area = content["components"][1]["components"][1]
             self.assertEqual(log_area["type"], "textarea")
             self.assertEqual(log_area["behaviour"]["scroll"], "end")

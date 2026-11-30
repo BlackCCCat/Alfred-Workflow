@@ -1,6 +1,7 @@
 #!/usr/bin/python3
 import json
 import sys
+import time
 from pathlib import Path
 
 
@@ -17,6 +18,7 @@ from config import (
 )
 from progress import is_running_task_fresh, start_task
 from tasklog import TASKS_DIR, read_log, read_state
+from ui_check import CHECK_STALE_SECONDS, read_check_state, render_check, select_task, start_check
 from wanxiang import component_label, current_record
 
 
@@ -50,6 +52,9 @@ def snapshot(task_id="", message=""):
     total = max(0, int(state.get("total") or 0))
     ratio = min(1.0, downloaded / total) if total else 0.0
     downloading = status == "running" and phase == "downloading" and total > 0
+    check = read_check_state()
+    checking = check.get("status") == "checking" and time.time() - check.get("started_at", 0) < CHECK_STALE_SECONDS
+    notes = state.get("scheme_notes") if check.get("display_task_id") == task_id else ""
     updates = {
         "download_progress": {
             "progress": ratio,
@@ -67,11 +72,11 @@ def snapshot(task_id="", message=""):
         "scheme_record": {"text": record_text("scheme")},
         "dict_record": {"text": record_text("dict")},
         "model_record": {"text": record_text("model")},
-        "notes_area": {"text": state.get("scheme_notes") or "暂无更新说明"},
+        "notes_area": {"text": notes or render_check(check)},
         "log_area": {"text": read_log(task_id) if task_id else "暂无任务日志"},
     }
     result = {"variables": {"task_id": task_id}, "update": {"ids": updates}}
-    result["pulse"] = {"interval": 1 if status in {"starting", "running"} else 0}
+    result["pulse"] = {"interval": 1 if status in {"starting", "running"} or checking else 0}
     if message:
         result["notification"] = {"post": {"title": "万象 Rime 更新", "text": message}}
     return result
@@ -86,7 +91,16 @@ def main():
             if value.split("@", 1)[0] not in {"all", "scheme", "dict", "model", "deploy"}:
                 raise ValueError("未知更新命令")
             running = active_task()
-            payload = snapshot(running or start_task(value), "已有更新任务正在运行" if running else "")
+            task_id = running or start_task(value)
+            select_task(task_id)
+            payload = snapshot(task_id, "已有更新任务正在运行" if running else "")
+        elif action == "open":
+            running = active_task()
+            if running:
+                select_task(running)
+            else:
+                start_check()
+            payload = snapshot(running)
         elif action == "switch":
             if active_task():
                 payload = snapshot(message="更新进行中，请完成后再切换输入法")
@@ -98,6 +112,7 @@ def main():
                         clear_runtime_engine()
                     else:
                         set_runtime_engine(value)
+                start_check()
                 payload = snapshot(message="输入法已切换")
         elif action == "configure":
             if active_task():
@@ -107,9 +122,17 @@ def main():
                     clear_runtime_option(value)
                 else:
                     set_runtime_option(value, selected)
+                start_check()
                 payload = snapshot(message="配置已更新")
+        elif action == "poll":
+            state = read_state(value) if value else {}
+            check = read_check_state()
+            if (state.get("status") == "completed" and not state.get("scheme_notes")
+                    and check.get("display_task_id") == value and check.get("after_task_id") != value):
+                start_check(display_task_id=value, after_task_id=value)
+            payload = snapshot(value)
         else:
-            payload = snapshot(value if action == "poll" else "")
+            payload = snapshot()
         if action == "poll":
             for picker in ("engine_picker", "source_picker", "schema_picker", "accelerator_picker"):
                 payload["update"]["ids"].pop(picker)
