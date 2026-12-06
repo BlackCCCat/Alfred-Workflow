@@ -69,8 +69,8 @@ function Operation({ args, title }) {
       .catch((error) => setOutcome({ error: error.message }));
   }, []);
 
-  const heading = outcome?.error ? "失败" : outcome ? "完成" : "运行中";
-  const output = outcome?.error ? [outcome.error] : outcome?.messages ?? [];
+  const output = outcome?.error ? [`**失败** · ${outcome.error}`] : outcome?.messages ?? logs;
+  const logView = <Detail navigationTitle="运行日志" markdown={logs.join("  \n")} />;
   const redeploy = outcome?.messages && components.some(([key]) => key === args[0])
     ? "单项更新完成后，可返回主菜单重新部署 Rime。"
     : "";
@@ -78,9 +78,46 @@ function Operation({ args, title }) {
     <Detail
       navigationTitle={title}
       isLoading={!outcome}
-      markdown={[`# ${title}`, heading, [...output, ...logs].join("  \n"), redeploy, outcome?.notes].filter(Boolean).join("\n\n")}
+      markdown={[output.join("  \n") || "正在运行…", redeploy, outcome?.notes].filter(Boolean).join("\n\n")}
+      actions={outcome && logs.length > 0 ? <ActionPanel>
+        <Action.Push title="查看运行日志" target={logView} />
+      </ActionPanel> : undefined}
     />
   );
+}
+
+function LocalVersions() {
+  const [result, setResult] = useState();
+  useEffect(() => {
+    runUpdater(["status"])
+      .then(setResult)
+      .catch((error) => setResult({ error: error.message }));
+  }, []);
+
+  const status = result?.status;
+  return <List navigationTitle="当前版本" isLoading={!result} filtering={false}>
+    {result?.error && <List.EmptyView title="无法读取本地版本" description={result.error} />}
+    {status && <>
+      <List.Section title={`${status.scheme} · ${status.engine} · ${status.source}`}>
+        {components.map(([key, label]) => {
+          const record = status.records[key];
+          return <List.Item key={key} title={label} subtitle={record.tag || "暂无记录"}
+            accessories={record.updated_at ? [{ text: record.updated_at.slice(0, 10) }] : []}
+            actions={<ActionPanel>
+              <Action.Push title="查看可用版本" target={<Versions component={key} label={label} />} />
+            </ActionPanel>}
+          />;
+        })}
+      </List.Section>
+      <List.Section title="配置">
+        <List.Item title="Rime 用户目录" subtitle={status.directory}
+          actions={<ActionPanel>
+            <Action.CopyToClipboard title="复制目录路径" content={status.directory} />
+          </ActionPanel>}
+        />
+      </List.Section>
+    </>}
+  </List>;
 }
 
 function RunAction({ args, title, start }) {
@@ -133,7 +170,7 @@ export default function Wanxiang() {
   const { push } = useNavigation();
   return <List navigationTitle="万象 Rime 更新">
     <List.Item title="查看当前版本" actions={<ActionPanel>
-      <Action.Push title="查看当前版本" target={<Operation args={["status"]} title="万象本地版本" />} />
+      <Action.Push title="查看当前版本" target={<LocalVersions />} />
     </ActionPanel>} />
     <List.Item title="更新全部并部署" actions={<ActionPanel>
       <RunAction args={["all"]} title="更新全部并部署" start={push} />

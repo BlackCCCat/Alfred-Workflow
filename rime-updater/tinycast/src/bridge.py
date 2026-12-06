@@ -14,8 +14,9 @@ def main():
     cache_dir, operation = sys.argv[1:3]
     os.environ["WANXIANG_CACHE_DIR"] = cache_dir
 
+    from config import ENGINE_LABELS, RimeConfig
     from main import run
-    from wanxiang import WanxiangError, list_component_assets
+    from wanxiang import WanxiangError, current_record, list_component_assets, source_label
 
     args = sys.argv[3:]
     if operation == "versions":
@@ -28,8 +29,20 @@ def main():
         ])
         return
     if operation == "status":
-        messages, _ = run("status")
-        emit(messages=messages)
+        engine = RimeConfig.engine()
+        records = {}
+        for component in ("scheme", "dict", "model"):
+            record = current_record(component)
+            records[component] = {
+                key: record.get(key, "") for key in ("tag", "updated_at")
+            }
+        emit(status={
+            "engine": ENGINE_LABELS.get(engine, engine),
+            "source": source_label(),
+            "scheme": RimeConfig.schema_label(),
+            "directory": str(RimeConfig.setting_dir().resolve()),
+            "records": records,
+        })
         return
     if operation not in {"all", "deploy", "scheme", "dict", "model"}:
         raise ValueError("未知更新操作")
