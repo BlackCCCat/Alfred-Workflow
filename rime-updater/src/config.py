@@ -11,7 +11,8 @@ MODEL_REPO = "RIME-LMDG"
 MODEL_TAG = "LTS"
 MODEL_FILE = "wanxiang-lts-zh-hans.gram"
 WORKFLOW_DIR = Path(__file__).resolve().parent.parent
-RUNTIME_SETTINGS_FILE = WORKFLOW_DIR / "cache" / "runtime_settings.json"
+CACHE_DIR = Path(os.environ["WANXIANG_CACHE_DIR"]) if "WANXIANG_CACHE_DIR" in os.environ else WORKFLOW_DIR / "cache"
+RUNTIME_SETTINGS_FILE = CACHE_DIR / "runtime_settings.json"
 
 GITHUB_RELEASES_API = f"https://api.github.com/repos/{OWNER}/{GITHUB_REPO}/releases"
 GITHUB_MODEL_API = f"https://api.github.com/repos/{OWNER}/{MODEL_REPO}/releases/tags/{MODEL_TAG}"

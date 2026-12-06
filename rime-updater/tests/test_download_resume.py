@@ -29,7 +29,7 @@ class DownloadResumeTests(unittest.TestCase):
             response.headers = {}
             return response
 
-        with tempfile.TemporaryDirectory() as workflow_dir, patch.object(wanxiang, "WORKFLOW_DIR", Path(workflow_dir)):
+        with tempfile.TemporaryDirectory() as workflow_dir, patch.object(wanxiang, "CACHE_DIR", Path(workflow_dir) / "cache"):
             with patch.object(wanxiang.urllib.request, "urlopen", side_effect=urlopen):
                 wanxiang.download_asset(asset, progress=lambda done, total: updates.append((done, total)))
         self.assertEqual(updates[0], (0, len(payload)))
@@ -72,7 +72,7 @@ class DownloadResumeTests(unittest.TestCase):
             len(payload), "today", hashlib.sha256(payload).hexdigest(),
         )
         with patch.object(wanxiang.urllib.request, "urlopen", side_effect=urlopen):
-            with tempfile.TemporaryDirectory() as workflow_dir, patch.object(wanxiang, "WORKFLOW_DIR", Path(workflow_dir)):
+            with tempfile.TemporaryDirectory() as workflow_dir, patch.object(wanxiang, "CACHE_DIR", Path(workflow_dir) / "cache"):
                 with self.assertRaises(wanxiang.WanxiangError):
                     wanxiang.download_asset(asset)
                 state["complete"] = True
@@ -98,7 +98,7 @@ class DownloadResumeTests(unittest.TestCase):
             len(payload), "today", hashlib.sha256(payload).hexdigest(),
         )
         with patch.object(wanxiang.urllib.request, "urlopen", side_effect=urlopen):
-            with tempfile.TemporaryDirectory() as workflow_dir, patch.object(wanxiang, "WORKFLOW_DIR", Path(workflow_dir)):
+            with tempfile.TemporaryDirectory() as workflow_dir, patch.object(wanxiang, "CACHE_DIR", Path(workflow_dir) / "cache"):
                 with self.assertRaises(wanxiang.WanxiangError):
                     wanxiang.download_asset(asset)
                 result = wanxiang.download_asset(asset)
@@ -122,7 +122,7 @@ class DownloadResumeTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as root:
             workflow_dir = Path(root) / "workflow"
             rime_dir = Path(root) / "rime"
-            with patch.object(wanxiang, "WORKFLOW_DIR", workflow_dir), patch.object(wanxiang.RimeConfig, "setting_dir", return_value=rime_dir), patch.object(wanxiang.urllib.request, "urlopen", side_effect=urlopen):
+            with patch.object(wanxiang, "CACHE_DIR", workflow_dir / "cache"), patch.object(wanxiang.RimeConfig, "setting_dir", return_value=rime_dir), patch.object(wanxiang.urllib.request, "urlopen", side_effect=urlopen):
                 wanxiang.install_asset(asset)
                 self.assertEqual((rime_dir / wanxiang.MODEL_FILE).read_bytes(), payload)
                 self.assertEqual(list((workflow_dir / "cache" / "downloads").glob("*.part")), [])
@@ -154,7 +154,7 @@ class DownloadResumeTests(unittest.TestCase):
             len(payload), "today", hashlib.sha256(payload).hexdigest(),
         )
         with patch.object(wanxiang.urllib.request, "urlopen", side_effect=urlopen):
-            with tempfile.TemporaryDirectory() as workflow_dir, patch.object(wanxiang, "WORKFLOW_DIR", Path(workflow_dir)):
+            with tempfile.TemporaryDirectory() as workflow_dir, patch.object(wanxiang, "CACHE_DIR", Path(workflow_dir) / "cache"):
                 with self.assertRaises(wanxiang.WanxiangError):
                     wanxiang.download_asset(asset)
                 with self.assertRaisesRegex(wanxiang.WanxiangError, "续传响应范围不匹配"):
@@ -173,7 +173,7 @@ class DownloadResumeTests(unittest.TestCase):
             response.headers = {}
             return response
 
-        with tempfile.TemporaryDirectory() as workflow_dir, patch.object(wanxiang, "WORKFLOW_DIR", Path(workflow_dir)):
+        with tempfile.TemporaryDirectory() as workflow_dir, patch.object(wanxiang, "CACHE_DIR", Path(workflow_dir) / "cache"):
             with patch.object(wanxiang.RimeConfig, "source", return_value="github"), patch.object(wanxiang.urllib.request, "urlopen", side_effect=urlopen):
                 record = wanxiang._asset_record(asset)
                 with patch.object(wanxiang, "current_record", return_value=record):

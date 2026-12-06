@@ -4,9 +4,10 @@ import shutil
 from datetime import datetime
 from pathlib import Path
 
+from config import CACHE_DIR
 
-WORKFLOW_DIR = Path(__file__).resolve().parent.parent
-TASKS_DIR = WORKFLOW_DIR / "cache" / "tasks"
+
+TASKS_DIR = CACHE_DIR / "tasks"
 
 
 def task_dir(task_id: str) -> Path:
