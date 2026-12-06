@@ -22,6 +22,7 @@ from pathlib import Path
 from typing import Optional
 
 from config import (
+    CACHE_DIR,
     CNB_API_HEADERS,
     CNB_API_RELEASE_TAGS_API,
     CNB_HEADERS,
@@ -38,7 +39,6 @@ from config import (
 )
 
 
-WORKFLOW_DIR = Path(__file__).resolve().parent.parent
 CNB_RELEASE_DETAIL_CACHE = {}
 
 
@@ -134,7 +134,7 @@ def legacy_records_path() -> Path:
 
 
 def copied_files_path() -> Path:
-    return WORKFLOW_DIR / "cache" / "alfred_copied_files.json"
+    return CACHE_DIR / "alfred_copied_files.json"
 
 
 def copied_files_profile_key() -> str:
@@ -145,7 +145,7 @@ def exclude_file_path() -> Path:
     configured = (os.getenv("exclude_file_path") or "").strip()
     if configured:
         return Path(configured).expanduser()
-    return WORKFLOW_DIR / "cache" / "user_exclude_file.txt"
+    return CACHE_DIR / "user_exclude_file.txt"
 
 
 def load_records() -> dict:
@@ -391,7 +391,7 @@ def download_cache_path(asset: Asset) -> Path:
         RimeConfig.source(), asset.component, asset.tag, asset.name,
         asset.identity, asset.updated_at, str(asset.size), _download_url(asset.url),
     ))
-    return WORKFLOW_DIR / "cache" / "downloads" / f"{hashlib.sha256(cache_key.encode('utf-8')).hexdigest()}.part"
+    return CACHE_DIR / "downloads" / f"{hashlib.sha256(cache_key.encode('utf-8')).hexdigest()}.part"
 
 
 def _download_headers(download_url: str, asset_url: str) -> dict:

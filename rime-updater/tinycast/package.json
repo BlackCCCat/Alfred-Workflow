@@ -1,0 +1,151 @@
+{
+  "$schema": "https://www.raycast.com/schemas/extension.json",
+  "name": "wanxiang-updater",
+  "title": "万象 Rime 更新",
+  "description": "查看和更新万象方案、词库及语法模型",
+  "icon": "icon.png",
+  "author": "BlackCCCat",
+  "license": "MIT",
+  "categories": [
+    "Productivity"
+  ],
+  "commands": [
+    {
+      "name": "wanxiang",
+      "title": "万象 Rime 更新",
+      "description": "检查版本、更新和部署",
+      "mode": "view",
+      "keywords": [
+        "rime",
+        "rimew",
+        "wanxiang"
+      ]
+    }
+  ],
+  "preferences": [
+    {
+      "name": "rime_engine",
+      "title": "输入法引擎",
+      "description": "输入法引擎",
+      "type": "dropdown",
+      "required": false,
+      "default": "squirrel",
+      "data": [
+        {
+          "title": "鼠须管 Squirrel",
+          "value": "squirrel"
+        },
+        {
+          "title": "元书 Cobra",
+          "value": "cobra"
+        },
+        {
+          "title": "小企鹅 Fcitx5",
+          "value": "fcitx5"
+        }
+      ]
+    },
+    {
+      "name": "source",
+      "title": "下载源",
+      "description": "下载源",
+      "type": "dropdown",
+      "required": false,
+      "default": "cnb",
+      "data": [
+        {
+          "title": "CNB",
+          "value": "cnb"
+        },
+        {
+          "title": "GitHub",
+          "value": "github"
+        }
+      ]
+    },
+    {
+      "name": "schema",
+      "title": "万象方案",
+      "description": "万象方案",
+      "type": "dropdown",
+      "required": false,
+      "default": "moqi",
+      "data": [
+        {
+          "title": "标准版",
+          "value": "base"
+        },
+        {
+          "title": "墨奇",
+          "value": "moqi"
+        },
+        {
+          "title": "小鹤",
+          "value": "flypy"
+        },
+        {
+          "title": "自然码",
+          "value": "zrm"
+        },
+        {
+          "title": "虎码",
+          "value": "tiger"
+        },
+        {
+          "title": "五笔",
+          "value": "wubi"
+        },
+        {
+          "title": "汉心",
+          "value": "hanxin"
+        },
+        {
+          "title": "首右",
+          "value": "shouyou"
+        }
+      ]
+    },
+    {
+      "name": "rime_user_dir",
+      "title": "Rime 用户目录",
+      "description": "留空时使用输入法引擎的默认目录",
+      "type": "textfield",
+      "required": false
+    },
+    {
+      "name": "exclude_file_path",
+      "title": "排除文件",
+      "description": "可选，指定现有更新排除清单的路径",
+      "type": "textfield",
+      "required": false
+    },
+    {
+      "name": "python_path",
+      "title": "Python 3 路径",
+      "description": "可选，例如 /opt/homebrew/bin/python3",
+      "type": "textfield",
+      "required": false
+    },
+    {
+      "name": "github_token",
+      "title": "GitHub Token",
+      "description": "可选，用于请求 GitHub API",
+      "type": "password",
+      "required": false
+    },
+    {
+      "name": "cnb_token",
+      "title": "CNB Token",
+      "description": "可选，用于请求 CNB API",
+      "type": "password",
+      "required": false
+    }
+  ],
+  "private": true,
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.12"
+  }
+}

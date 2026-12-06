@@ -56,3 +56,7 @@ Workflow 使用 Python 标准库实现，不依赖 `requests` 等第三方包。
 网络请求和断点续传均由 Python 实现。GitHub Token 为可选项；匿名访问额度用完时，可稍后重试或填写 Token。
 
 打包时只会包含 `info.plist`、`icon.png`、`README.md` 和 `src/*.py`，不会把运行时生成的 `cache/` 目录或任何 JSON 记录文件打进 `.alfredworkflow`。
+
+## Tinycast
+
+该更新器也提供 [Tinycast 扩展](tinycast/README.md)，可在 Tinycast 内选择版本、查看更新说明及执行部署。
